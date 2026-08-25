@@ -4,3 +4,6 @@
 data/
 /build/
 logs/
+.venv/
+__pycache__/
+*.pyc

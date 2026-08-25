@@ -10,63 +10,58 @@ One of the principles behind Aurelius is simple: every abstraction I use should 
 
 Each major subsystem, including activations, weight initialization, loss functions, logging, and optimization, is designed as an independent abstraction that can be extended without modifying the rest of the framework.
 
-
 ---
 
 ## Features
 
 ### Neural networks
-
 - Configurable fully connected architectures
-- Forward propagation
-- Backpropagation
-- ReLU activation
-- Leaky ReLU activation
+- Forward propagation & backpropagation
+- Activation functions: ReLU, Leaky ReLU
 - Softmax output layer
 
 ### Training
-
 - Mini-batch stochastic gradient descent (SGD)
 - Cross-entropy loss
-- Early stopping
+- Early stopping with patience
 - Best-model checkpoint restoration
-- Training and validation evaluation
+- Train / Validation evaluation
 - Official MNIST test-set evaluation
 
 ### Framework architecture
-
-- Activation abstraction
-- Initializer abstraction
-- Optimizer abstraction
-- Modular layer design
-- Timestamped experiment logging
-- CSV training metrics
-- json training run configs
+- **Activation abstraction**: pluggable nonlinearities (`ReLU`, `LeakyReLU`)
+- **Initializer abstraction**: Gaussian, `HeInitializer`, `XavierInitializer`, `LeCunInitializer`
+- **Optimizer abstraction**: extensible optimizer interface (`SGD`)
+- **Modular layer design**: decoupled layer forward/backward passes
+- **Timestamped experiment logging**: per-run isolated artifact directories
+- **CSV training metrics**: epoch-by-epoch loss, accuracy, learning rate, and timings
+- **JSON sidecar run configs**: fully reproducible experiment metadata
+- **Static metric visualization**: dark-themed Matplotlib + Seaborn plotting engine
 
 ### Data
-
-- IDX dataset parser
-- Official MNIST train/test split
-- Dataset shuffling
-- Train/validation split
+- IDX dataset parser for MNIST binary format
+- Official MNIST train/test split (60k train / 10k test)
+- Dataset shuffling & deterministic seeding
+- Configurable train/validation split
 
 ---
 
 ## Architecture
 
-Aurelius separates each major training component behind a common interface.
+Aurelius separates each major training component behind a common interface:
 
-- Activation functions
-- Weight initializers
-- Optimizers
-- Loss functions
-- Layers
+- **Activation functions** (`Activation.h` / `Activation.cpp`)
+- **Weight initializers** (`Initializer.h` / `Initializer.cpp`)
+- **Optimizers** (`Optimizer.h` / `Optimizer.cpp`)
+- **Loss functions** (`Loss.h` / `Loss.cpp`)
+- **Layers** (`DenseLayer.h` / `DenseLayer.cpp`)
+- **Experiment Logger** (`Logger.h` / `Logger.cpp`)
 
-This design allows components to be replaced independently while keeping the training pipeline unchanged.
+This design allows components to be swapped independently while keeping the core training pipeline unchanged.
 
 ---
 
-## Results
+## Results & Visualizations
 
 Current benchmark on MNIST:
 
@@ -74,9 +69,26 @@ Current benchmark on MNIST:
 |--------|------:|
 | Architecture | 784 → 128 → 64 → 10 |
 | Optimizer | SGD |
-| Activation | ReLU |
+| Activation | LeakyReLU |
 | Initializer | He |
-| Test accuracy | 97.47% |
+| Batch Size | 64 |
+| Learning Rate | 0.1 |
+| Test Accuracy | 97.82% |
+
+### Loss Curves (Train vs. Validation)
+Tracks loss trajectories across training epochs, illustrating convergence and the overfitting threshold where early stopping checkpoints the optimal model state:
+
+![Loss Curves](assets/loss_curve.png)
+
+### Accuracy Curves (Train vs. Validation)
+Displays learning progress and peak validation accuracy:
+
+![Accuracy Curves](assets/accuracy_curve.png)
+
+### Multi-Run Comparison
+Overlays arbitrary $N$ runs on a single axis using metadata from JSON sidecars to highlight convergence-speed deltas (e.g. He initialization vs. alternative initializations):
+
+![Multi-Run Overlay](assets/multi_run_overlay.png)
 
 ---
 
@@ -93,6 +105,7 @@ Aurelius/
 │   ├── Logger.h
 │   ├── Loss.h
 │   ├── Model.h
+│   ├── Optimizer.h
 │   └── RunConfig.h
 │
 ├── src/
@@ -103,25 +116,38 @@ Aurelius/
 │   ├── Logger.cpp
 │   ├── Loss.cpp
 │   ├── Model.cpp
+│   ├── Optimizer.cpp
 │   └── main.cpp
 │
 ├── data/
+│   └── mnist/
 │
-├── build/
-│   └── logs/
-│       └── <timestamp>/
-│           ├── metrics.csv
-│           └── config.json
+├── logs/
+│   └── <timestamp>/
+│       ├── metrics.csv
+│       └── run_config.json
+│
+├── assets/
+│   ├── loss_curve.png
+│   ├── accuracy_curve.png
+│   ├── multi_run_overlay.png
+│   └── multi_run_accuracy.png
+│
+├── scripts/
+│   └── plot.py
 │
 ├── .gitignore
 ├── CMakeLists.txt
 ├── LICENSE
+├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## Build
+## Getting Started
+
+### 1. Build & Run C++ Engine
 
 ```bash
 mkdir build
@@ -130,7 +156,26 @@ cd build
 cmake ..
 cmake --build .
 
+# Run training
 ./Aurelius
+```
+
+### 2. Generate Metric Visualizations
+
+The Python plotting script reads the output CSV and JSON sidecars from `logs/` and generates static, dark-themed PNGs in `assets/`:
+
+```bash
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Automatically detect latest run and generate all plots
+python scripts/plot.py
+
+# Plot a specific run
+python scripts/plot.py logs/20260813_141514
+
+# Compare multiple specific runs
+python scripts/plot.py logs/run1 logs/run2 --output-dir assets/
 ```
 
 ---
@@ -138,22 +183,19 @@ cmake --build .
 ## Roadmap
 
 ### v0.3
-
-- Optimizer abstraction
-- JSON experiment metadata
-- Training metric visualization
-- L2 regularization
-- Dropout
+- [x] Optimizer abstraction
+- [x] JSON experiment metadata sidecars
+- [x] Training metric visualization pipeline
+- [ ] L2 regularization
+- [ ] Dropout
 
 ### v0.4
-
-- Automatic differentiation
-- Convolutional layers
-- Batch normalization
-- Model serialization
+- [ ] Automatic differentiation
+- [ ] Convolutional layers
+- [ ] Batch normalization
+- [ ] Model serialization
 
 ### v0.5
-
-- Tensor library
-- CUDA backend
-- Transformer implementation
+- [ ] Tensor library
+- [ ] CUDA backend
+- [ ] Transformer implementation
