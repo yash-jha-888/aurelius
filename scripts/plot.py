@@ -215,6 +215,12 @@ def format_config_summary(config: Dict[str, Any]) -> str:
             parts.append(f"{opt} (lr={lr})")
         else:
             parts.append(opt)
+    if "scheduler" in config and config["scheduler"] != "ConstantLR":
+        parts.append(config["scheduler"])
+    if config.get("dropout_rate", 0.0) > 0.0:
+        parts.append(f"dropout={config['dropout_rate']}")
+    if config.get("l2_lambda", 0.0) > 0.0:
+        parts.append(f"L2={config['l2_lambda']}")
     return " | ".join(parts) if parts else ""
 
 

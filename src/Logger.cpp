@@ -76,7 +76,10 @@ void Logger::write_run_config(const RunConfig& config)
     json << "  \"activation\": \"" << config.activation << "\",\n";
     json << "  \"initializer\": \"" << config.initializer << "\",\n";
     json << "  \"optimizer\": \"" << config.optimizer << "\",\n";
+    json << "  \"scheduler\": \"" << config.scheduler << "\",\n";
     json << "  \"learning_rate\": " << config.learning_rate << ",\n";
+    json << "  \"dropout_rate\": " << config.dropout_rate << ",\n";
+    json << "  \"l2_lambda\": " << config.l2_lambda << ",\n";
     json << "  \"batch_size\": " << config.batch_size << ",\n";
     json << "  \"max_epochs\": " << config.epochs << ",\n";
     json << "  \"patience\": " << config.patience << ",\n";

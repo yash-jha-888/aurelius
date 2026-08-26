@@ -20,6 +20,7 @@ add_executable(Aurelius
     src/Logger.cpp
     src/Initializer.cpp
     src/Optimizer.cpp
+    src/Scheduler.cpp
 )
 
 target_link_libraries(Aurelius PRIVATE Eigen3::Eigen)
