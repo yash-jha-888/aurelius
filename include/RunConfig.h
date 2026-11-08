@@ -10,15 +10,12 @@ struct RunConfig
     std::string activation;
     std::string initializer;
     std::string optimizer;
-    std::string scheduler = "ConstantLR";
 
-    double learning_rate = 0.001;
-    double dropout_rate = 0.0;
-    double l2_lambda = 0.0;
+    double learning_rate;
 
-    int batch_size = 64;
-    int epochs = 40;
-    int patience = 5;
+    int batch_size;
+    int epochs;
+    int patience;
 
-    int random_seed = 42;
+    int random_seed;
 };
